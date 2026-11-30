@@ -1,5 +1,9 @@
 # 纸间 · 读一点旧时光
 
+[中文](#中文) | [English](#english)
+
+<a id="中文"></a>
+
 <img src="public/icon-192-v2.png" width="96" alt="纸间图标">
 
 纸白与赭红之间，随手翻读诗词、古文和旧事。一个可以独立部署的个人阅读网站，附带 **12 则默认示例**。每位使用者配置自己的 AI API 密钥，内容、收藏、已读和费用都保存在自己的实例中。
@@ -165,3 +169,106 @@ node scripts/restore-backup.mjs /你的私人备份文件路径.json
 代码、图标与本站原创阅读札记采用 [MIT License](LICENSE)。古典原文保留作者与篇名，参考各原典页面的版本和权利说明。现代网站的赏析、图片和译文不自动包含在本项目授权中。
 
 出处与接口说明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+---
+
+## English
+
+### Zhijian · A Little Time with the Classics
+
+A personal reading website for Chinese poetry, classical prose, and historical anecdotes, with **12 bundled examples**. Deploy your own instance, supply your own optional AI credentials, and keep your content and reading records in that instance.
+
+This is a **single-user deployment template**, protected by one instance password when exposed beyond localhost. It is not a multi-user registration platform and does not use the author's ChatGPT login.
+
+### Features
+
+- Browse categories, search, read randomly, save favorites, and mark entries read or unread. Read entries are excluded from recommendations and random picks.
+- Customize fonts, 14–30 px text, foreground/background colors, and four appearance presets.
+- Synchronize reading records across devices connected to the same server, with pending marks retried after connectivity returns.
+- Retrieve public original texts from Wikisource, then use a configured Chat Completions-compatible service to generate titles, modern Chinese paraphrases, and reading notes.
+- Check quotations against the retrieved text, filter duplicate quotations, retain source links, and review drafts before publishing.
+- Optionally generate content daily, with at most one scheduled run per day.
+- Export content and reading records for backup.
+
+The interface and bundled literary content are primarily Chinese; this English guide does not add an English UI or translate the texts.
+
+### Quick start
+
+Requires **Node.js 24 or later**. No third-party runtime dependencies or separate database installation are needed.
+
+1. Use **Use this template → Create a new repository**, or download and extract the code.
+2. Run from the project directory:
+
+```sh
+npm start
+```
+
+3. Open `http://127.0.0.1:3000`.
+
+Alternatively, run `node --env-file-if-exists=.env src/server.js`. The default server listens locally and displays the bundled examples. AI generation is unavailable until configured. GitHub Pages cannot run the Node backend.
+
+### Optional AI setup
+
+Copy `.env.example` to a private `.env` and set:
+
+```dotenv
+AI_BASE_URL=YOUR_PROVIDER_BASE_URL
+AI_MODEL=YOUR_MODEL_ID
+AI_API_KEY=YOUR_API_KEY
+```
+
+The base URL is the portion before `/chat/completions`. Restart, then choose “内容管理 → 抓取并生成” (Content management → Fetch and generate). Original-text retrieval does not require an AI key; generation uses your provider's quota and may incur charges. Generated entries are drafts by default.
+
+API keys remain in server configuration, not browser code or exported backups. Use your own API credentials, not a ChatGPT password, browser token, or GitHub token.
+
+### Use on a phone and computer
+
+Deploy to a continuously running server with HTTPS and persistent storage:
+
+```dotenv
+HOST=0.0.0.0
+APP_PASSWORD=REPLACE_WITH_AN_INDEPENDENT_PASSWORD_OF_AT_LEAST_12_CHARACTERS
+PUBLIC_URL=https://your-site.example
+DATA_DIR=/app/data
+```
+
+Both devices must visit that same instance and use its password. Run only one Node process per JSON data directory. Temporary hosting storage may lose records on restart. Appearance preferences remain device-local, and the application does not provide a fully cached offline website.
+
+See [deployment instructions](docs/DEPLOYMENT.md) and the [GitHub guide](docs/GITHUB.md), currently in Chinese.
+
+### Optional daily generation
+
+Automatic updates are disabled by default. To enable them explicitly:
+
+```dotenv
+AUTO_UPDATE_ENABLED=true
+DAILY_COUNT=4
+UPDATE_HOUR=8
+UPDATE_TIMEZONE=Asia/Shanghai
+AUTO_PUBLISH=false
+```
+
+The running server checks every minute and runs once after the scheduled time. Sleeping hosts check after waking, without replaying all missed days. Failures and restarts do not repeatedly retry paid generation that day. Keep draft review enabled unless you have assessed the risks: quotation matching cannot verify every historical claim, attribution, translation, or interpretation.
+
+### Customize, back up, and check
+
+Edit `public/seed.json` for bundled entries; retain unique, stable IDs and the Chinese category values “诗词”, “古文”, or “旧事”. See the Chinese example above for the full schema.
+
+Export through “备份我的内容与记录” (Back up my content and records). To restore, stop the server and run:
+
+```sh
+node --env-file-if-exists=.env scripts/restore-backup.mjs /path/to/private-backup.json
+```
+
+The script preserves a copy of the current data before restoring; log in again afterward. Never upload `.env`, `data/`, or private backups.
+
+```sh
+npm test
+npm run check
+```
+
+Tests use mocked AI responses and do not consume real AI quota.
+
+### License
+
+Code, icons, and original reading notes use the [MIT License](LICENSE). Classical texts, third-party material, and bundled OFL font derivatives retain their respective rights and license terms. See [third-party notices](THIRD_PARTY_NOTICES.md) and [font notices](public/FONT-NOTICES.md).
