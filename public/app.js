@@ -14,7 +14,7 @@ function render(){const q=$('search').value.trim().toLowerCase();const list=entr
 $('cards').innerHTML=list.slice(0,shown).map(e=>`<article class="card ${isRead(e)?'is-read':''}"><div class="card-top"><span class="tag">${e.cat==='诗词'?'诗词几行':e.cat==='古文'?'古文小品':'旧事拾趣'}</span><button class="read-mark" data-mark="${escapeHTML(e.id)}" aria-pressed="${isRead(e)}" aria-label="${isRead(e)?'改为未读':'标为已读'}：${escapeHTML(e.title)}">${isRead(e)?'已读 ✓':'未读 ○'}</button></div><button class="card-main" data-read="${escapeHTML(e.id)}" aria-label="阅读：${escapeHTML(e.title)}"><h3>${escapeHTML(e.title)}</h3><p>${escapeHTML(e.summary)}</p></button><div class="card-bottom"><span class="card-author">${escapeHTML(e.author)} · ${escapeHTML(e.era)}</span><button class="save" data-save="${escapeHTML(e.id)}" aria-pressed="${saved.has(String(e.id))}" aria-label="${saved.has(String(e.id))?'取消收藏':'收藏'}：${escapeHTML(e.title)}">${saved.has(String(e.id))?'已藏 ▰':'收藏 ＋'}</button></div></article>`).join('');
 $('empty').hidden=list.length>0;$('loadMore').hidden=list.length<=shown;$('loadMore').textContent=`再展开 ${Math.min(24,Math.max(0,list.length-shown))} 则 ↓`;$('savedCount').textContent=entries.filter(e=>saved.has(String(e.id))).length;$('totalCount').textContent=entries.length;$('readProgress').textContent=`已读 ${entries.filter(isRead).length} / ${entries.length}`;$('results').textContent=`${savedOnly?'我的收藏':statusFilter==='unread'?'未读推荐':statusFilter==='read'?'已读内容':'随手翻读'} · ${list.length} 则${list.length>shown?` · 已展开 ${shown} 则`:''}`;document.querySelectorAll('[data-category]').forEach(b=>{b.classList.toggle('selected',b.dataset.category===category);b.setAttribute('aria-pressed',String(b.dataset.category===category));});$('navAll').classList.toggle('active',!savedOnly);$('navSaved').classList.toggle('active',savedOnly);updateFeature();}
 function showDialog(type,html){$('dialogType').textContent=type;$('readerBody').innerHTML=html;if(!$('reader').open)$('reader').showModal();$('reader').scrollTop=0;}
-function read(id){const e=entries.find(x=>String(x.id)===String(id));if(!e)return;activeId=String(id);showDialog(`${e.cat} / 纸间`, `<h2>${escapeHTML(e.title)}</h2><p class="byline">${escapeHTML(e.author)} · ${escapeHTML(e.era)} ·《${escapeHTML(e.work)}》</p><blockquote>${escapeHTML(e.quote)}</blockquote><h4>${e.original===false?'说白一点':'读成白话'}</h4><p>${escapeHTML(e.plain)}</p><h4>再看一眼</h4><p>${escapeHTML(e.detail)}</p><div class="reader-actions"><button class="primary" id="modalRead" aria-pressed="${isRead(e)}"></button><button class="outline-button" id="modalSave"></button><button class="text-link" id="nextUnread">再翻一则未读 ↗</button></div><p class="manual-note">打开不自动标记，由你选择是否已读。登录后，标记与收藏会同步到同一账号；未联网时暂存本机。</p><p class="source">${e.original===false?'说明依据':'原文出处'}：<a href="${escapeHTML(e.source)}" target="_blank" rel="noopener noreferrer">${escapeHTML(e.sourceLabel||`维基文库 ·《${e.work}》`)} ↗</a><br>白话与阅读札记由纸间模板整理；古典原文转为简体，标点酌作整理。</p>`);$('modalSave').onclick=()=>toggleSaved(id);$('modalRead').onclick=()=>toggleRead(id);$('nextUnread').onclick=()=>randomRead(activeId);updateDialogControls();}
+function read(id){const e=entries.find(x=>String(x.id)===String(id));if(!e)return;activeId=String(id);showDialog(`${e.cat} / 纸间`, `<h2>${escapeHTML(e.title)}</h2><p class="byline">${escapeHTML(e.author)} · ${escapeHTML(e.era)} ·《${escapeHTML(e.work)}》</p><blockquote>${escapeHTML(e.quote)}</blockquote><h4>${e.original===false?'说白一点':'读成白话'}</h4><p>${escapeHTML(e.plain)}</p><h4>再看一眼</h4><p>${escapeHTML(e.detail)}</p><div class="reader-actions"><button class="primary" id="modalRead" aria-pressed="${isRead(e)}"></button><button class="outline-button" id="modalSave"></button><button class="text-link" id="nextUnread">再翻一则未读 ↗</button></div><p class="manual-note">打开不自动标记，由你选择是否已读。登录后，标记与收藏会同步到同一账号；未联网时暂存本机。</p><p class="source">${e.original===false?'说明依据':'原文出处'}：<a href="${escapeHTML(e.source)}" target="_blank" rel="noopener noreferrer">${escapeHTML(e.sourceLabel||`维基文库 ·《${e.work}》`)} ↗</a><br>白话与阅读札记由纸间模板整理；古典原文转为简体，标点酌作整理。</p>`);$('modalSave').onclick=()=>toggleSaved(id);$('modalRead').onclick=()=>toggleRead(id);$('nextUnread').onclick=()=>randomRead(activeId);updateDialogControls();if($('readerBody')?.append)deskEntry(e);}
 function randomRead(exclude=null){const all=unread();if(!all.length){notify('未读已经全部读完，可以在内容管理中补充。');return;}const pool=all.filter(e=>String(e.id)!==String(exclude??lastRandom));if(!pool.length&&exclude!==null){notify('其他未读已看完；当前这一则仍由你手动标记。');return;}const choices=pool.length?pool:all;const e=choices[Math.floor(Math.random()*choices.length)];lastRandom=String(e.id);read(e.id);}
 function reset(){category='全部';savedOnly=false;statusFilter='all';shown=24;$('statusFilter').value='all';$('search').value='';render();}
 $('cards').onclick=event=>{const r=event.target.closest('[data-read]'),s=event.target.closest('[data-save]'),m=event.target.closest('[data-mark]');if(r)read(r.dataset.read);if(s)toggleSaved(s.dataset.save);if(m)toggleRead(m.dataset.mark);};
@@ -106,3 +106,56 @@ function saveAppearance(next){appearanceState=validAppearance(next);applyAppeara
 function initAppearance(){if(!document.documentElement?.style)return;applyAppearance();appearanceControls();document.querySelectorAll('[data-open-appearance]').forEach(button=>button.onclick=()=>{$('appearance').showModal();});$('closeAppearance').onclick=()=>$('appearance').close();for(const id of ['appearanceFont','appearanceSize','appearanceInk','appearancePaper'])$(id).oninput=$(id).onchange=()=>saveAppearance({font:$('appearanceFont').value,size:Number($('appearanceSize').value),ink:$('appearanceInk').value,paper:$('appearancePaper').value});document.querySelectorAll('[data-look]').forEach(button=>button.onclick=()=>saveAppearance({...appearanceState,...appearancePresets[button.dataset.look]}));$('resetAppearance').onclick=()=>saveAppearance(appearanceDefault);window.addEventListener('storage',event=>{if(event.key===appearanceKey){appearanceState=validAppearance(getLocal(appearanceKey,appearanceDefault));applyAppearance();appearanceControls();}});}
 initAppearance();
 
+
+
+// Reading desk: short excerpts and dates stay on this browser.
+function deskData(){
+ const key='zhijian-desk-v1:'+String(typeof profileScope==='string'?profileScope:'local');
+ let data;try{data=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+ if(!data||!Array.isArray(data.notes)||!data.days)data={notes:[],days:{}};
+ return {data,save(){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{alert('本机空间不足，摘抄或记录无法保存。');return false}}}
+}
+function deskDate(d=new Date()){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+const deskTopics={'想静一静':/静|山|水|月|独|闲|云|雪/,'想念远方':/思|故|乡|别|客|相逢|友|寄/,'想再出发':/路|行|志|风|春|起|远|归|生/,'留一点欢喜':/酒|茶|笑|乐|雨|花|稻|喜/};
+function deskMatch(e,re){return re.test([e.quote,e.plain,e.summary,e.title].join(' '))}
+function deskLink(e){return '<button class="paper-row" data-book="'+escapeHTML(e.id)+'"><b>'+escapeHTML(e.quote||e.title)+'</b><small>'+escapeHTML([e.era,e.author,e.work].filter(Boolean).join(' · '))+'</small></button>'}
+function deskPanel(topic='想静一静',offset=0){
+ const {data,save}=deskData(),d=new Date();d.setDate(1);d.setMonth(d.getMonth()+offset);
+ const year=d.getFullYear(),month=d.getMonth(),last=new Date(year,month+1,0).getDate();
+ const picks=entries.filter(e=>deskMatch(e,deskTopics[topic])).sort((a,b)=>Number(isRead(a))-Number(isRead(b)));
+ const eras=new Set(),choices=picks.filter(e=>{if(!e.era||eras.has(e.era))return false;eras.add(e.era);return true}).slice(0,4);
+ const days=Array.from({length:last},(_,i)=>{const key=deskDate(new Date(year,month,i+1)),n=data.days[key]?.length||0;return '<button data-date="'+key+'" '+(n?'':'disabled')+' aria-label="'+key+' 阅读 '+n+' 则">'+(i+1)+(n?' ·':'')+'</button>'}).join('');
+ activeId=null;
+ showDialog('纸间 / 私人书桌','<div class="paper-desk"><h2>此刻，想读什么？</h2><div class="paper-actions">'+Object.keys(deskTopics).map(t=>'<button data-mood="'+t+'" aria-pressed="'+(t===topic)+'">'+t+'</button>').join('')+'</div><h4>不同时代，同一种心境</h4>'+choices.map(deskLink).join('')+(choices.length<2?'<p>暂时没有更多朝代的匹配篇目。</p>':'')+
+ '<h4>我的摘抄 · 仅存本机</h4>'+data.notes.map((n,i)=>'<div class="paper-note">'+deskLink(n)+'<p>'+escapeHTML(n.note)+'</p><button data-remove="'+i+'">删除摘抄</button></div>').join('')+(data.notes.length?'':'<p>在文章末尾选择「摘抄」保存喜欢的句子。</p>')+
+ '<h4>阅读日历 · '+year+' 年 '+(month+1)+' 月</h4><div class="paper-actions"><button data-shift="-1">上月</button><button data-shift="1" '+(offset>=0?'disabled':'')+'>下月</button></div><div class="paper-calendar">'+Array.from('一二三四五六日',x=>'<span>'+x+'</span>').join('')+'<span hidden></span>'+'<i></i>'.repeat((d.getDay()+6)%7)+days+'</div><div id="deskDay"></div></div>');
+ const box=$('readerBody').querySelector('.paper-desk');
+ box.onclick=ev=>{const b=ev.target.closest?.('button');if(!b)return;const a=b.dataset;
+ if(a.book)read(a.book);
+ if(a.mood)deskPanel(a.mood,offset);
+ if(a.shift)deskPanel(topic,offset+Number(a.shift));
+ if(a.date)$('deskDay').innerHTML=entries.filter(e=>data.days[a.date].includes(String(e.id))).map(deskLink).join('')||'当前书库中没有这些篇目。';
+ if(a.remove!==undefined&&confirm('删除这条本机摘抄？')){data.notes.splice(+a.remove,1);if(save())deskPanel(topic,offset)}
+ }
+}
+function deskEntry(e){
+ const {data,save}=deskData(),day=deskDate(),id=String(e.id);
+ if(!data.days[day]?.includes(id)){data.days[day]=[...(data.days[day]||[]),id];save()}
+ const text=String(e.quote||e.title||''),box=document.createElement('section');box.className='paper-desk';
+ const safe=/^https:\/\//i.test(e.source||'');
+ const citation=[e.author,e.work].every(v=>typeof v==='string'&&v.trim());
+ const others=entries.filter(v=>v!==e&&v.quote&&v.quote.replace(/[，。？！、\s]/g,'')===text.replace(/[，。？！、\s]/g,'')&&(v.author!==e.author||v.work!==e.work));
+ const check=others.length?'同句存在不同署名或篇名，请核对后再引用。':!citation?'署名或篇名缺失，请核对。':safe?'作者、篇名和出处链接齐全。请对照原文核实字句。':'暂缺原文链接，引用前请另行核实。';
+ box.innerHTML='<h4>摘抄与核对</h4><p>'+ check+'</p><label>保留想摘抄的连续原句<textarea maxlength="1500">'+escapeHTML(text)+'</textarea></label><label>批注<textarea maxlength="2000"></textarea></label><div class="paper-actions"><button>保存摘抄</button><button>生成图片</button><button>我的书桌</button></div><p role="status"></p>';
+ $('readerBody').append(box);const [q,n]=box.querySelectorAll('textarea'),[keep,share,home]=box.querySelectorAll('button'),hint=box.querySelector('[role=status]');
+ const valid=()=>{if(!q.value.trim()||!text.includes(q.value.trim())){hint.textContent='请保留原句中的连续文字，改写可放入批注。';return false}return true};
+ keep.onclick=()=>{if(!valid())return;const current=deskData(),row={id,quote:q.value.trim(),note:n.value,author:e.author,era:e.era,work:e.work};current.data.notes=[row,...current.data.notes.filter(v=>v.id!==id||v.quote!==row.quote)];if(current.save())hint.textContent='已保存到本机书桌。'};
+ share.onclick=()=>{if(!valid())return;const c=document.createElement('canvas'),ctx=c.getContext('2d');if(!ctx)return;
+ const lines=[];function wrap(t,w,font){ctx.font=font;let line='';for(const ch of t){if(ch==='\n'||ctx.measureText(line+ch).width>w){lines.push(line);line=''}if(ch!=='\n')line+=ch}if(line)lines.push(line)}
+ c.width=1080;wrap(q.value.trim(),860,'54px serif');const cut=lines.length;wrap([e.era,e.author,'《'+e.work+'》'].filter(Boolean).join('  '),860,'32px serif');if(lines.length>38){hint.textContent='请缩短摘抄后再生成图片。';return}
+ c.height=Math.max(1100,450+lines.length*88);ctx.fillStyle='#f9f5ea';ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle='#9a4637';ctx.font='32px serif';ctx.fillText('纸  间    /    '+(e.cat==='旧事'?'阅读摘录':'摘抄'),106,128);
+ lines.forEach((line,i)=>{ctx.font=i<cut?'54px serif':'32px serif';ctx.fillStyle=i<cut?'#302e27':'#8c473b';ctx.fillText(line,106,300+i*88+(i>=cut?80:0))});
+ const a=document.createElement('a');a.download='纸间-'+day+'.png';a.href=c.toDataURL();a.click();hint.textContent='已生成图片，不含私人批注。'};
+ home.onclick=()=>deskPanel()
+}
+if(typeof document.createElement==='function'&&$('collection')?.prepend){const b=document.createElement('button');b.className='desk-launch';b.textContent='按心境读 · 摘抄与日历';b.onclick=()=>deskPanel();$('collection').prepend(b)}
