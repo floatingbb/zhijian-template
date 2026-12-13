@@ -4,6 +4,12 @@
 
 <a id="中文"></a>
 
+## 下载后直接用
+
+[下载 ZIP](https://github.com/floatingbb/zhijian-template/archive/refs/heads/main.zip) → 全部解压 → 用 Chrome 或 Edge 打开根目录的 **`offline.html`**。无需安装 EXE、Node.js 或配置密钥。
+
+离线版可阅读 12 篇选文、搜索、收藏和查看出处。需要摘抄、已读记录或 AI 时，先安装 Node.js 24 或更高版本。Windows 双击 `Start.cmd`，macOS / Linux 在解压目录运行 `npm start`，打开终端显示的本地地址。
+
 <img src="public/icon-192-v2.png" width="96" alt="纸间图标">
 
 纸白与赭红之间，随手翻读诗词、古文和旧事。一个可以独立部署的个人阅读网站，附带 **12 则默认示例**。每位使用者配置自己的 AI API 密钥，内容、收藏、已读和费用都保存在自己的实例中。
@@ -16,9 +22,6 @@
 
 手机端可横向滑动分类，阅读工具和弹窗按钮支持换行，增大触控区域并为底部安全区留白。
 
-## 2026-12-12 维护记录
-
-运行项目测试，25 项均通过。本次未改动阅读、收藏或账号数据。
 
 ## 先看这里
 
@@ -185,6 +188,8 @@ node scripts/restore-backup.mjs /你的私人备份文件路径.json
 ---
 
 ## English
+
+Extract the [ZIP](https://github.com/floatingbb/zhijian-template/archive/refs/heads/main.zip) and open `offline.html` in a desktop browser. Offline reading includes twelve entries. Start the server for the full app.
 
 ### Zhijian · A Little Time with the Classics
 
